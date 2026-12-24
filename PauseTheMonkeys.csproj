@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Directory.Build.props.user" />
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TargetFramework>net35</TargetFramework>
+    <PublishRelease>true</PublishRelease>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RestoreAdditionalProjectSources>
+      https://api.nuget.org/v3/index.json;
+      https://nuget.bepinex.dev/v3/index.json;
+    </RestoreAdditionalProjectSources>
+    <DebugType Condition="'$(Configuration)'=='Release'">None</DebugType>
+
+    <Product>Pause The Monkeys</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Analyzers" Version="1.*" ExcludeAssets="runtime" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" ExcludeAssets="runtime" />
+    <PackageReference Include="BepInEx.Core" Version="5.*" ExcludeAssets="runtime" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" ExcludeAssets="runtime" />
+    <PackageReference Include="UnityEngine.Modules" Version="5.6.1" ExcludeAssets="runtime" />
+    <Reference Include="$(GameDir)/DNFTM_Data/Managed/Assembly-UnityScript.dll" Private="false" Publicize="true" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <Target Name="DownloadBepInEx" BeforeTargets="PrepareForPublish">
+    <DownloadFile SourceUrl="https://github.com/BepInEx/BepInEx/releases/latest/download/BepInEx_win_x86_5.4.23.6.zip" DestinationFolder="obj" SkipUnchangedFiles="true">
+      <Output TaskParameter="DownloadedFile" PropertyName="DownloadedFile" />
+    </DownloadFile>
+
+    <Unzip SourceFiles="$(DownloadedFile)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+
+    <PropertyGroup>
+      <PublishDir>$(OutputPath)/$(PublishDirName)/BepInEx/plugins/$(MSBuildProjectName)</PublishDir>
+    </PropertyGroup>
+  </Target>
+</Project>

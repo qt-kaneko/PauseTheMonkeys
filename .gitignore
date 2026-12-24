@@ -1,0 +1,7 @@
+bin/**
+obj/**
+
+!bin/**/
+!bin/**/steam_appid.txt
+
+*.user
